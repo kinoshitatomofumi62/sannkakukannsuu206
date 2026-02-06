@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIGONOMETRIC BATTLE EX</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <!-- React & ReactDOM (UMD) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel Standalone -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- MathJax Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                packages: ['base', 'ams', 'noerrors', 'noundefined']
+            },
+            svg: {
+                fontCache: 'global'
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body { background-color: #050505; color: white; margin: 0; overflow-x: hidden; }
+        .retro-font { font-family: 'Press+Start+2P', cursive; }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .float-anim { animation: float 3s ease-in-out infinite; }
+
+        @keyframes monster-damage {
+            0% { filter: brightness(1) invert(0); transform: translateX(0); }
+            20% { filter: brightness(5) invert(1); transform: translateX(-10px); }
+            40% { filter: brightness(1) invert(0); transform: translateX(10px); }
+            60% { filter: brightness(5) invert(1); transform: translateX(-10px); }
+            80% { filter: brightness(1) invert(0); transform: translateX(10px); }
+            100% { filter: brightness(1) invert(0); transform: translateX(0); }
+        }
+        .monster-damage-anim { animation: monster-damage 0.5s linear; }
+
+        @keyframes screen-damage {
+            0% { background-color: rgba(255, 0, 0, 0); }
+            50% { background-color: rgba(255, 0, 0, 0.3); }
+            100% { background-color: rgba(255, 0, 0, 0); }
+        }
+        .screen-damage-anim { animation: screen-damage 0.3s ease-out; }
+
+        @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
+        .animate-scan { animation: scan 2.5s linear infinite; }
+
+        @keyframes flash-success {
+            0% { box-shadow: inset 0 0 0 0 rgba(34, 211, 238, 0); background-color: rgba(34, 211, 238, 0); }
+            20% { box-shadow: inset 0 0 60px 20px rgba(34, 211, 238, 0.2); background-color: rgba(34, 211, 238, 0.1); }
+            100% { box-shadow: inset 0 0 0 0 rgba(34, 211, 238, 0); background-color: rgba(34, 211, 238, 0); }
+        }
+        .anim-success-bg { animation: flash-success 0.6s ease-out; }
+
+        @keyframes flash-error-shake {
+            0% { transform: translateX(0); box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); background-color: rgba(239, 68, 68, 0); }
+            10% { transform: translateX(-8px); box-shadow: inset 0 0 60px 20px rgba(239, 68, 68, 0.3); background-color: rgba(239, 68, 68, 0.15); }
+            30% { transform: translateX(8px); }
+            50% { transform: translateX(-8px); }
+            70% { transform: translateX(8px); }
+            100% { transform: translateX(0); box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); background-color: rgba(239, 68, 68, 0); }
+        }
+        .anim-error-shake { animation: flash-error-shake 0.5s ease-out; }
+
+        @keyframes pop-text {
+            0% { transform: scale(0.2) rotate(-10deg); opacity: 0; }
+            40% { transform: scale(1.5) rotate(0deg); opacity: 1; }
+            80% { transform: scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: scale(1.2) rotate(0deg); opacity: 0; }
+        }
+        .anim-pop { animation: pop-text 0.8s ease-out forwards; }
+
+        /* Perfect Clear Animations */
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+        .text-shine-gold {
+            background: linear-gradient(to right, #fcd34d 20%, #fff 50%, #fcd34d 80%);
+            background-size: 200% auto;
+            color: #fcd34d;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes particle-rise {
+            0% { transform: translateY(110%) scale(0); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(-20%) scale(1.5); opacity: 0; }
+        }
+        .particle { position: absolute; border-radius: 50%; pointer-events: none; }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.4); border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(59, 130, 246, 0.7); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback } = React;
+
+        // --- Constants & Data ---
+
+        const IMAGES = {
+            MONSTER: "https://cdn.jsdelivr.net/gh/kinoshitatomofumi62/my-assets@main/aac0.png",
+            EFFECT_CORRECT: "https://cdn.jsdelivr.net/gh/kinoshitatomofumi62/my-assets@main/aac1.png",
+            EFFECT_WRONG: "https://cdn.jsdelivr.net/gh/kinoshitatomofumi62/my-assets@main/aac2.png",
+            GAME_OVER: "https://cdn.jsdelivr.net/gh/kinoshitatomofumi62/my-assets@main/aac3.png",
+            CLEAR_MISS: "https://cdn.jsdelivr.net/gh/kinoshitatomofumi62/my-assets@main/aac4.png",
+            CLEAR_PERFECT: "https://cdn.jsdelivr.net/gh/kinoshitatomofumi62/my-assets@main/aac5.png",
+        };
+
+        const MAX_STAGE = 10;
+        const HERO_MAX_HP = 3;
+        const INITIAL_TIME = 25000;
+
+        // Data Sets
+        const VALUES_LIST = [
+            { label: "0", val: 0 },
+            { label: "1", val: 1 },
+            { label: "-1", val: -1 },
+            { label: "\\frac{1}{2}", val: 0.5 },
+            { label: "-\\frac{1}{2}", val: -0.5 },
+            { label: "\\frac{1}{\\sqrt{2}}", val: Math.sqrt(2)/2 },
+            { label: "-\\frac{1}{\\sqrt{2}}", val: -Math.sqrt(2)/2 },
+            { label: "\\frac{\\sqrt{3}}{2}", val: Math.sqrt(3)/2 },
+            { label: "-\\frac{\\sqrt{3}}{2}", val: -Math.sqrt(3)/2 },
+            // Tangent values
+            { label: "\\frac{1}{\\sqrt{3}}", val: 1/Math.sqrt(3) },
+            { label: "-\\frac{1}{\\sqrt{3}}", val: -1/Math.sqrt(3) },
+            { label: "\\sqrt{3}", val: Math.sqrt(3) },
+            { label: "-\\sqrt{3}", val: -Math.sqrt(3) },
+        ];
+
+        const ANGLES_LIST = [
+            // Axial (Denom 1, 2)
+            { label: "0", rad: 0 },
+            { label: "\\frac{\\pi}{2}", rad: Math.PI / 2 },
+            { label: "\\pi", rad: Math.PI },
+            { label: "\\frac{3}{2}\\pi", rad: (3 * Math.PI) / 2 },
+
+            // Denom 6
+            { label: "\\frac{\\pi}{6}", rad: Math.PI / 6 },
+            { label: "\\frac{5}{6}\\pi", rad: (5 * Math.PI) / 6 },
+            { label: "\\frac{7}{6}\\pi", rad: (7 * Math.PI) / 6 },
+            { label: "\\frac{11}{6}\\pi", rad: (11 * Math.PI) / 6 },
+
+            // Denom 4
+            { label: "\\frac{\\pi}{4}", rad: Math.PI / 4 },
+            { label: "\\frac{3}{4}\\pi", rad: (3 * Math.PI) / 4 },
+            { label: "\\frac{5}{4}\\pi", rad: (5 * Math.PI) / 4 },
+            { label: "\\frac{7}{4}\\pi", rad: (7 * Math.PI) / 4 },
+
+            // Denom 3
+            { label: "\\frac{\\pi}{3}", rad: Math.PI / 3 },
+            { label: "\\frac{2}{3}\\pi", rad: (2 * Math.PI) / 3 },
+            { label: "\\frac{4}{3}\\pi", rad: (4 * Math.PI) / 3 },
+            { label: "\\frac{5}{3}\\pi", rad: (5 * Math.PI) / 3 },
+        ];
+
+        // --- Math Utilities ---
+
+        const generateProblem = (stage) => {
+            const isEquation = stage > 4;
+            const type = isEquation ? 'SOLVE_EQ' : 'FIND_VALUE';
+            const funcs = ['\\sin', '\\cos', '\\tan'];
+            let selectedFunc = funcs[Math.floor(Math.random() * funcs.length)];
+            
+            // Pick a random angle
+            let angleObj = ANGLES_LIST[Math.floor(Math.random() * ANGLES_LIST.length)];
+
+            if (selectedFunc === '\\tan') {
+                let attempts = 0;
+                while (Math.abs(Math.cos(angleObj.rad)) < 0.001 && attempts < 10) {
+                    angleObj = ANGLES_LIST[Math.floor(Math.random() * ANGLES_LIST.length)];
+                    attempts++;
+                }
+                if (Math.abs(Math.cos(angleObj.rad)) < 0.001) selectedFunc = '\\sin'; 
+            }
+            
+            let value = 0;
+            if (selectedFunc === '\\sin') value = Math.sin(angleObj.rad);
+            else if (selectedFunc === '\\cos') value = Math.cos(angleObj.rad);
+            else if (selectedFunc === '\\tan') value = Math.tan(angleObj.rad);
+            
+            const matchValue = VALUES_LIST.find(v => Math.abs(v.val - value) < 0.001);
+            
+            if (!matchValue) return generateProblem(stage);
+
+            if (!isEquation) {
+                return {
+                    id: Date.now(),
+                    type,
+                    question: `${selectedFunc} ${angleObj.label} = ?`,
+                    correctAnswers: [matchValue.label],
+                    answerDisplay: `\\( ${matchValue.label} \\)`,
+                    traps: [
+                        {
+                            wrongAnswer: [matchValue.label.startsWith('-') ? matchValue.label.replace('-', '') : `-${matchValue.label}`],
+                            reason: "符号が逆です。象限を確認しましょう。"
+                        },
+                        {
+                             wrongAnswer: VALUES_LIST.filter(v => v.label !== matchValue.label && Math.abs(Math.abs(v.val) - Math.abs(value)) > 0.1).map(v => v.label),
+                             reason: "値が異なります。定義を確認してください。"
+                        }
+                    ]
+                };
+            } else {
+                const correctAngles = ANGLES_LIST.filter(a => {
+                    let val = 0;
+                    if (selectedFunc === '\\sin') val = Math.sin(a.rad);
+                    else if (selectedFunc === '\\cos') val = Math.cos(a.rad);
+                    else val = Math.tan(a.rad);
+                    return Math.abs(val - value) < 0.001;
+                });
+
+                const correctLabels = correctAngles.map(a => a.label);
+
+                return {
+                    id: Date.now(),
+                    type,
+                    question: `${selectedFunc} \\theta = ${matchValue.label} \\quad (0 \\le \\theta < 2\\pi)`,
+                    correctAnswers: correctLabels,
+                    answerDisplay: `\\( \\theta = ${correctLabels.join(', ')} \\)`,
+                    traps: [
+                        {
+                            wrongAnswer: [],
+                            reason: "解が不足しているか、間違っています。単位円を描いて確認しましょう。"
+                        }
+                    ]
+                };
+            }
+        };
+
+        // --- App Component ---
+
+        const App = () => {
+            const [isOpening, setIsOpening] = useState(true);
+            const [currentStage, setCurrentStage] = useState(1);
+            const [heroHp, setHeroHp] = useState(HERO_MAX_HP);
+            const [currentProblem, setCurrentProblem] = useState(null);
+            const [pastQuestions, setPastQuestions] = useState([]);
+            const [combo, setCombo] = useState(0);
+            const [totalScore, setTotalScore] = useState(0);
+            const [timeLeft, setTimeLeft] = useState(INITIAL_TIME);
+            const [maxTime, setMaxTime] = useState(INITIAL_TIME);
+            
+            const [isPerforming, setIsPerforming] = useState(false);
+            const [message, setMessage] = useState("> SYSTEM READY.");
+            const [messageType, setMessageType] = useState('normal');
+            const [visualFeedback, setVisualFeedback] = useState(null);
+            const [showCorrectAnswers, setShowCorrectAnswers] = useState(false);
+            
+            const [isGameEnded, setIsGameEnded] = useState(false);
+            const [isWin, setIsWin] = useState(false);
+            const [mistakes, setMistakes] = useState([]);
+            
+            const [selectedAnswers, setSelectedAnswers] = useState([]);
+            
+            const timerRef = useRef(null);
+
+            const triggerTypeset = useCallback(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    window.MathJax.typesetPromise().catch((err) => console.log('MathJax error:', err));
+                }
+            }, []);
+
+            useEffect(() => {
+                const t = setTimeout(() => triggerTypeset(), 100);
+                return () => clearTimeout(t);
+            }, [currentProblem, message, isOpening, isGameEnded, selectedAnswers]);
+
+            const nextProblem = useCallback((stageOverride) => {
+                setShowCorrectAnswers(false);
+                const stageToUse = stageOverride ?? currentStage;
+                
+                let prob;
+                let attempts = 0;
+                const maxAttempts = 50;
+                
+                do {
+                    prob = generateProblem(stageToUse);
+                    attempts++;
+                } while (pastQuestions.includes(prob.question) && attempts < maxAttempts);
+
+                setCurrentProblem(prob);
+                setPastQuestions(prev => [...prev, prob.question]);
+                setSelectedAnswers([]);
+                
+                const mTime = Math.max(8000, INITIAL_TIME - (stageToUse - 1) * 1000); 
+                setMaxTime(mTime);
+                setTimeLeft(mTime);
+            }, [currentStage, pastQuestions]);
+
+            const resetGame = () => {
+                if (timerRef.current) clearInterval(timerRef.current);
+                setCurrentStage(1);
+                setHeroHp(HERO_MAX_HP);
+                setCombo(0);
+                setTotalScore(0);
+                setMistakes([]);
+                setPastQuestions([]);
+                setIsGameEnded(false);
+                setIsWin(false);
+                setIsOpening(true);
+                setIsPerforming(false);
+                setVisualFeedback(null);
+                setShowCorrectAnswers(false);
+                setCurrentProblem(null);
+            };
+
+            const endGame = useCallback((win) => {
+                if (timerRef.current) clearInterval(timerRef.current);
+                setIsWin(win);
+                setIsGameEnded(true);
+            }, []);
+
+            const executeDamage = useCallback((msg, delayMs = 2500) => {
+                setIsPerforming(true);
+                setMessage(msg);
+                setMessageType('error');
+                setHeroHp(prev => {
+                    const next = prev - 1;
+                    setTimeout(() => {
+                        setIsPerforming(false);
+                        if (next <= 0) endGame(false);
+                        else nextProblem();
+                    }, delayMs);
+                    return next;
+                });
+                setCombo(0);
+            }, [endGame, nextProblem]);
+
+            useEffect(() => {
+                if (!isGameEnded && !isPerforming && !isOpening && currentProblem) {
+                    timerRef.current = setInterval(() => {
+                        setTimeLeft(prev => {
+                            if (prev <= 0) {
+                                if (timerRef.current) clearInterval(timerRef.current);
+                                if (currentProblem) {
+                                    setMistakes(m => [...m, {
+                                        question: currentProblem.question,
+                                        answer: currentProblem.answerDisplay,
+                                        userChoice: "TIMEOUT",
+                                        reason: "時間切れです。"
+                                    }]);
+                                }
+                                setShowCorrectAnswers(true);
+                                executeDamage("> TIME OVER! 同期失敗。", 2000);
+                                return 0;
+                            }
+                            return prev - 50;
+                        });
+                    }, 50);
+                }
+                return () => { if (timerRef.current) clearInterval(timerRef.current); };
+            }, [isGameEnded, isPerforming, isOpening, currentProblem, executeDamage]);
+
+            useEffect(() => {
+                if (!isOpening && !currentProblem && !isGameEnded) {
+                    nextProblem();
+                }
+            }, [isOpening, currentProblem, isGameEnded, nextProblem]);
+
+            const toggleAnswer = (label) => {
+                if (isPerforming || !currentProblem) return;
+                
+                if (currentProblem.type === 'FIND_VALUE') {
+                    setSelectedAnswers([label]);
+                } else {
+                    setSelectedAnswers(prev => {
+                        if (prev.includes(label)) return prev.filter(p => p !== label);
+                        return [...prev, label];
+                    });
+                }
+            };
+
+            const checkAnswer = () => {
+                if (isPerforming || !currentProblem) return;
+                if (selectedAnswers.length === 0) return;
+                if (timerRef.current) clearInterval(timerRef.current);
+
+                const correctSet = new Set(currentProblem.correctAnswers);
+                const userSet = new Set(selectedAnswers);
+                
+                const isCorrect = correctSet.size === userSet.size && [...correctSet].every(x => userSet.has(x));
+
+                if (isCorrect) {
+                    setVisualFeedback('success');
+                    setTimeout(() => setVisualFeedback(null), 1000);
+                    
+                    const addedScore = Math.floor((300 + (timeLeft / maxTime) * 200) * (1 + combo * 0.2));
+                    setTotalScore(s => s + addedScore);
+                    setCombo(c => c + 1);
+                    setMessage(`> TARGET LOCKED. DAMAGE DEALT.`);
+                    setMessageType('success');
+                    setIsPerforming(true);
+                    
+                    setTimeout(() => {
+                        setIsPerforming(false);
+                        if (currentStage >= MAX_STAGE) endGame(true);
+                        else {
+                            const next = currentStage + 1;
+                            setCurrentStage(next);
+                            nextProblem(next);
+                        }
+                    }, 800);
+                } else {
+                    setVisualFeedback('error');
+                    setShowCorrectAnswers(true);
+                    setTimeout(() => setVisualFeedback(null), 1000);
+
+                    let reason = "不正解です。";
+                    
+                    for (const trap of currentProblem.traps) {
+                        if (trap.wrongAnswer.length > 0) {
+                             const wSet = new Set(trap.wrongAnswer);
+                             if (wSet.size === userSet.size && [...wSet].every(x => userSet.has(x))) {
+                                 reason = trap.reason;
+                                 break;
+                             }
+                        }
+                    }
+                    if (currentProblem.type === 'SOLVE_EQ' && reason === "不正解です。") {
+                         const missing = [...correctSet].filter(x => !userSet.has(x));
+                         const extra = [...userSet].filter(x => !correctSet.has(x));
+                         
+                         if (missing.length > 0 && extra.length === 0) {
+                             reason = "解が不足しています。定義域内のすべての角を探してください。";
+                         } else if (extra.length > 0) {
+                             reason = "間違った角が含まれています。";
+                         }
+                    }
+
+                    setMistakes(prev => [...prev, {
+                        question: currentProblem.question,
+                        answer: currentProblem.answerDisplay,
+                        userChoice: selectedAnswers.length > 0 ? `\\( ${selectedAnswers.join(', ')} \\)` : '未回答',
+                        reason
+                    }]);
+
+                    executeDamage("> ERROR! 計算結果不一致。", 3000);
+                }
+            };
+
+            const renderButtons = () => {
+                if (!currentProblem) return null;
+                const isEq = currentProblem.type === 'SOLVE_EQ';
+                const list = isEq ? ANGLES_LIST : VALUES_LIST;
+
+                return (
+                    <div className={`grid gap-1 md:gap-2 w-full ${isEq ? 'grid-cols-4' : 'grid-cols-12'}`}>
+                        {list.map((item, idx) => {
+                            const isSelected = selectedAnswers.includes(item.label);
+                            const isCorrectAnswer = showCorrectAnswers && currentProblem.correctAnswers.includes(item.label);
+                            
+                            let spanClass = "";
+                            if (!isEq) {
+                                if (["0", "1", "-1"].includes(item.label)) {
+                                    spanClass = "col-span-4";
+                                } else if (item.label.includes("\\sqrt{3}") && !item.label.includes("{2}")) {
+                                     spanClass = "col-span-3";
+                                } else {
+                                     spanClass = "col-span-2";
+                                }
+                            }
+
+                            return (
+                                <button
+                                    key={idx}
+                                    onClick={() => toggleAnswer(item.label)}
+                                    className={`
+                                        relative py-2 md:py-3 rounded md:rounded-lg text-white font-bold transition-all
+                                        flex items-center justify-center
+                                        ${spanClass}
+                                        ${isCorrectAnswer 
+                                            ? '!bg-green-600 !border-green-400 !shadow-[0_0_20px_rgba(74,222,128,0.6)] z-10 scale-105' 
+                                            : (isSelected 
+                                                ? 'bg-cyan-600 border-2 border-cyan-300 shadow-[0_0_15px_rgba(34,211,238,0.5)]' 
+                                                : 'bg-slate-800 hover:bg-slate-700 border border-slate-600')
+                                        }
+                                    `}
+                                >
+                                    <span className="text-[10px] md:text-xs">
+                                        {`\\( ${item.label} \\)`}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                );
+            };
+
+            const isPerfect = isWin && mistakes.length === 0;
+
+            if (isOpening) {
+                return (
+                    <div className="flex flex-col items-center justify-center h-screen w-screen bg-[#050505] p-6 text-center relative overflow-hidden">
+                        <header className="mb-10 text-center z-10">
+                            <h1 className="text-[18px] md:text-[24px] retro-font text-blue-400 leading-tight mb-2">
+                                TRIGONOMETRIC<br/>
+                                <span className="text-white text-[24px] md:text-[32px]">BATTLE EX</span>
+                            </h1>
+                            <p className="text-[8px] md:text-[10px] retro-font text-blue-300 opacity-70 mt-4">
+                                SYSTEM VERSION 4.1 // TARGET LOCKED
+                            </p>
+                        </header>
+                        <div className="relative mb-12 z-10">
+                            <div className="relative w-48 h-48 md:w-64 md:h-64 flex items-center justify-center bg-blue-900/10 border border-blue-500/50 rounded-2xl overflow-hidden shadow-[0_0_30px_rgba(59,130,246,0.2)]">
+                                <div className="absolute w-full h-1 bg-blue-400 opacity-50 top-0 animate-scan z-20"></div>
+                                <img 
+                                    src={IMAGES.MONSTER} 
+                                    alt="Enemy"
+                                    className="max-w-[80%] float-anim opacity-80 filter hue-rotate-180" 
+                                />
+                            </div>
+                        </div>
+                        <button 
+                            onClick={() => setIsOpening(false)} 
+                            className="retro-font text-white border-2 border-blue-500 py-4 px-8 hover:bg-blue-900/40 z-10 transition-all text-[12px]"
+                        >
+                            MISSION START
+                        </button>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="flex items-center justify-center h-screen w-screen bg-[#050505] relative overflow-hidden">
+                    <div className={`w-full max-w-[520px] h-screen flex flex-col p-2 md:p-3 gap-1 md:gap-3 z-10 transition-colors duration-100 ${visualFeedback === 'success' ? 'anim-success-bg' : (visualFeedback === 'error' ? 'anim-error-shake' : '')}`}>
+                        
+                        {visualFeedback && (
+                            <div className="absolute inset-0 flex items-center justify-center z-50 pointer-events-none">
+                                <h2 
+                                    className={`text-4xl md:text-6xl font-bold retro-font tracking-tighter anim-pop ${visualFeedback === 'success' ? 'text-cyan-400 drop-shadow-[0_0_15px_rgba(34,211,238,1)] stroke-black' : 'text-red-500 drop-shadow-[0_0_15px_rgba(239,68,68,1)]'}`}
+                                    style={{ textShadow: '4px 4px 0 #000' }}
+                                >
+                                    {visualFeedback === 'success' ? 'CRITICAL!' : 'ERROR!'}
+                                </h2>
+                            </div>
+                        )}
+
+                        <header className="flex justify-between items-center px-2 pt-1">
+                            <div>
+                                <p className="text-[6px] retro-font text-blue-400 opacity-60 uppercase">SYNC_SCORE</p>
+                                <p className="text-[10px] retro-font">{totalScore.toString().padStart(6, '0')}</p>
+                            </div>
+                            <h1 className="text-[8px] retro-font text-blue-400 animate-pulse tracking-widest">
+                                PHASE {currentStage}/{MAX_STAGE}
+                            </h1>
+                            <div className="text-right">
+                                <p className="text-[6px] retro-font text-blue-400 opacity-60 uppercase">COMBO</p>
+                                <p className="text-[10px] retro-font text-blue-200">{combo}</p>
+                            </div>
+                        </header>
+
+                        <main className="flex flex-col flex-grow gap-1 md:gap-2 overflow-hidden">
+                            <div className={`relative flex flex-col justify-between p-2 md:p-4 bg-slate-900/40 border-2 border-blue-500/50 rounded-xl flex-grow overflow-hidden ${isPerforming && heroHp < HERO_MAX_HP ? 'screen-damage-anim' : ''}`}>
+                                <div className="absolute top-0 left-0 w-full h-1 bg-gray-950/80 z-30">
+                                    <div 
+                                        className="h-full bg-gradient-to-r from-blue-400 to-blue-600 transition-all duration-75" 
+                                        style={{ width: `${(timeLeft / maxTime) * 100}%` }}
+                                    ></div>
+                                </div>
+
+                                <div className="flex justify-center items-center flex-grow relative">
+                                    <img 
+                                        src={isPerforming ? (visualFeedback === 'success' ? IMAGES.EFFECT_CORRECT : IMAGES.EFFECT_WRONG) : IMAGES.MONSTER} 
+                                        alt="Battle Visual"
+                                        className={`w-36 h-36 md:w-48 md:h-48 object-contain transition-all duration-500
+                                            ${isPerforming ? 'monster-damage-anim' : 'float-anim'}
+                                        `}
+                                        style={{
+                                            filter: isPerforming ? 'none' : `hue-rotate(${(currentStage - 1) * 35}deg)`
+                                        }}
+                                    />
+                                </div>
+
+                                <div className="w-1/3 self-end z-10">
+                                    <p className="text-[7px] retro-font text-cyan-400 text-right uppercase">OPERATOR_HP</p>
+                                    <div className="h-1.5 bg-gray-950 border border-cyan-900 rounded-sm overflow-hidden p-[1px] flex gap-[1px]">
+                                        {[...Array(HERO_MAX_HP)].map((_, i) => (
+                                            <div 
+                                                key={i} 
+                                                className={`h-full flex-1 transition-all ${i < heroHp ? 'bg-cyan-500' : 'bg-transparent'}`} 
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className={`
+                                border-2 p-2 md:p-3 rounded-lg text-center relative flex flex-col items-center min-h-[80px] justify-center transition-all duration-500
+                                ${currentProblem?.type === 'SOLVE_EQ' 
+                                    ? 'bg-fuchsia-950/80 border-fuchsia-500/60 shadow-[0_0_20px_rgba(236,72,153,0.15)]' 
+                                    : 'bg-slate-900/90 border-blue-500/40'}
+                            `}>
+                                 <p className={`absolute top-1 left-2 text-[7px] retro-font uppercase ${currentProblem?.type === 'SOLVE_EQ' ? 'text-fuchsia-400/80' : 'text-blue-400/70'}`}>
+                                    {currentProblem?.type === 'FIND_VALUE' ? '>> CALCULATE VALUE' : '>> SOLVE EQUATION'}
+                                </p>
+                                <div className="text-sm md:text-xl font-bold text-white mt-2">
+                                    {currentProblem ? `\\( ${currentProblem.question} \\)` : 'Loading...'}
+                                </div>
+                            </div>
+
+                            <div className="flex-grow bg-slate-900/50 rounded-lg border border-blue-900/30 p-2 overflow-y-auto custom-scrollbar">
+                                {renderButtons()}
+                            </div>
+
+                            <div className="flex flex-col gap-1">
+                                <button
+                                    onClick={checkAnswer}
+                                    disabled={selectedAnswers.length === 0 || isPerforming}
+                                    className={`
+                                        w-full py-3 retro-font text-xs md:text-sm rounded border-b-4 transition-all
+                                        ${selectedAnswers.length > 0 && !isPerforming
+                                            ? 'bg-blue-600 text-white border-blue-800 hover:bg-blue-500 hover:border-blue-700 active:transform active:translate-y-1 active:border-b-0' 
+                                            : 'bg-gray-800 text-gray-500 border-gray-900 cursor-not-allowed'}
+                                    `}
+                                >
+                                    {currentProblem?.type === 'SOLVE_EQ' ? 'CONFIRM SELECTION' : 'FIRE'}
+                                </button>
+                                
+                                <div className="p-2 bg-black/80 border border-blue-900/50 rounded-lg text-[8px] font-mono flex items-center h-[30px]">
+                                    <span className="text-blue-500 mr-2">$</span>
+                                    <p className={messageType === 'error' ? 'text-red-400' : (messageType === 'success' ? 'text-cyan-400' : 'text-blue-300')}>
+                                        {message}
+                                    </p>
+                                </div>
+                            </div>
+                        </main>
+                    </div>
+
+                    {isGameEnded && (
+                        <div className="fixed inset-0 bg-[#050505] flex items-center justify-center z-50 p-2 overflow-hidden">
+                            <div className={`bg-slate-900/90 border-2 ${isPerfect ? 'border-yellow-500 shadow-[0_0_50px_rgba(234,179,8,0.3)]' : 'border-blue-500'} p-4 md:p-8 rounded-2xl max-w-2xl w-full h-[95vh] text-center flex flex-col relative overflow-hidden`}>
+                                
+                                {isPerfect && (
+                                    <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+                                        {[...Array(30)].map((_, i) => (
+                                            <div
+                                                key={i}
+                                                className="particle bg-yellow-400 shadow-[0_0_10px_rgba(250,204,21,0.8)]"
+                                                style={{
+                                                    left: `${Math.random() * 100}%`,
+                                                    width: `${Math.random() * 6 + 2}px`,
+                                                    height: `${Math.random() * 6 + 2}px`,
+                                                    animation: `particle-rise ${2 + Math.random() * 3}s linear infinite`,
+                                                    animationDelay: `${Math.random() * 2}s`
+                                                }}
+                                            />
+                                        ))}
+                                    </div>
+                                )}
+
+                                <h2 className={`retro-font text-xs md:text-lg mb-4 relative z-10 ${
+                                    isPerfect ? 'text-shine-gold drop-shadow-[0_0_15px_rgba(234,179,8,0.5)] scale-110' : (isWin ? 'text-blue-400' : 'text-red-500')
+                                }`}>
+                                    FINAL LOG: {isPerfect ? 'PERFECT MISSION COMPLETE!!' : (isWin ? 'MISSION COMPLETE' : 'FAILURE')}
+                                </h2>
+                                
+                                <div className="flex flex-col md:flex-row gap-6 mb-6 items-center shrink-0 justify-center relative z-10">
+                                    <div className={`w-48 h-48 md:w-72 md:h-72 bg-black/80 border-2 ${isPerfect ? 'border-yellow-500' : 'border-blue-900'} rounded-xl overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(30,58,138,0.6)]`}>
+                                        <img 
+                                            src={isWin ? (mistakes.length === 0 ? IMAGES.CLEAR_PERFECT : IMAGES.CLEAR_MISS) : IMAGES.GAME_OVER} 
+                                            className="w-full h-full object-contain p-2" 
+                                            alt="Result"
+                                        />
+                                    </div>
+                                    <div className="flex-grow w-full md:w-auto text-center md:text-left">
+                                        <div className="bg-blue-950/30 p-4 border border-blue-500/20 rounded-lg w-full">
+                                            <p className="text-[10px] md:text-xs retro-font text-blue-400 uppercase mb-2">FINAL SCORE</p>
+                                            <p className="text-3xl md:text-5xl retro-font text-white tracking-widest">{totalScore.toLocaleString()}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="text-left bg-black/60 border border-blue-500/30 rounded-xl p-3 flex-grow overflow-hidden flex flex-col mb-4 relative z-10">
+                                    <p className="text-[8px] retro-font text-blue-400 mb-2 uppercase">>> BATTLE_DATA_LOG</p>
+                                    <div className="overflow-y-auto custom-scrollbar flex-grow space-y-4 pr-1">
+                                        {mistakes.length === 0 ? (
+                                            <div className="h-full flex items-center justify-center flex-col opacity-80 animate-pulse">
+                                                <p className="text-lg md:text-xl text-yellow-400 font-bold uppercase mb-2 drop-shadow-[0_0_10px_rgba(250,204,21,0.8)]">PERFECT RECORD</p>
+                                                <p className="text-[10px] text-yellow-200">ALL TARGETS ELIMINATED. S-RANK.</p>
+                                            </div>
+                                        ) : (
+                                            mistakes.map((m, i) => (
+                                                <div key={i} className="border-l-2 border-red-500/50 p-2 bg-slate-900/50">
+                                                    <p className="text-[10px] text-blue-300 font-bold uppercase tracking-tighter mb-1">[ERROR_ANALYSIS]</p>
+                                                    <p className="text-[10px] text-blue-300">Q: {`\\( ${m.question} \\)`}</p>
+                                                    <p className="text-[10px] text-green-400">Correct: {m.answer}</p>
+                                                    <p className="text-[10px] text-red-300">Input: {m.userChoice}</p>
+                                                    <p className="text-[9px] text-yellow-300 mt-1 italic leading-relaxed">{m.reason}</p>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+
+                                <button 
+                                    onClick={resetGame} 
+                                    className="w-full py-4 bg-blue-600 text-white rounded-xl retro-font text-[10px] border-b-4 border-blue-800 shrink-0 hover:bg-blue-500 transition-colors relative z-10"
+                                >
+                                    RE-INITIALIZE
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
